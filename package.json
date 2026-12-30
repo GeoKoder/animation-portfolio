@@ -1,0 +1,13 @@
+{
+  "name": "robert-kamau-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "preview": "node tools/build-preview.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#181818"/>
+  <g stroke="#625748" fill="none" stroke-width="1.5">
+    <rect x="340" y="155" width="120" height="90"/>
+    <path d="m340 225 35-38 28 27 20-19 37 39"/>
+    <circle cx="424" cy="178" r="8"/>
+  </g>
+  <text x="400" y="292" text-anchor="middle" fill="#a3a09b" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">ARTWORK UNAVAILABLE</text>
+</svg>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080808">
+    <title>Robert Kamau — 3D Animator &amp; Creative Director</title>
+    <meta name="description" content="Explore the 3D animation, visual art and creative direction portfolio of Robert Kamau, an independent creative based in Kenya.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Robert Kamau — 3D &amp; Motion">
+    <meta property="og:description" content="Independent 3D Animator, Visual Artist and Creative Director based in Kenya.">
+    <meta property="og:image" content="/assets/projects/product-animation/headphones/hero-crop.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/assets/branding/mark.svg" type="image/svg+xml">
+    <link rel="preload" as="image" href="/assets/projects/product-animation/headphones/hero-crop.jpg">
+    <link rel="stylesheet" href="/src/styles.css">
+    <script type="module" src="/src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Robert Kamau, home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="1" y="1" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1"/>
+          <path d="M11 35V13h9c5 0 7 3 7 7s-3 7-7 7h-9m10 0 7 8m8-22L24 25m5-5 8 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text"><strong>Robert Kamau</strong><small>3D / Motion</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="/#work">Work</a>
+        <a href="/#showreel">Showreel</a>
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a class="nav-contact" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="footer-name" href="/">Robert Kamau<span> / 3D &amp; Motion</span></a>
+        <div class="footer-links">
+          <a href="https://www.instagram.com/just_rob.a/" target="_blank" rel="noreferrer">Instagram ↗</a>
+          <a href="https://www.linkedin.com/in/rob-kamau/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          <a href="mailto:blender.lets@gmail.com">Email ↗</a>
+        </div>
+        <span class="footer-location">Kenya · Available worldwide</span>
+      </div>
+    </footer>
+    <dialog id="reel-dialog" class="reel-dialog" aria-labelledby="reel-title">
+      <div class="dialog-head">
+        <span id="reel-title">Robert Kamau / Showreel</span>
+        <button type="button" class="icon-button" data-close-reel aria-label="Close video">×</button>
+      </div>
+      <video id="reel-video" controls playsinline preload="none"></video>
+      <p class="video-error" hidden>The video could not be loaded. Please try again or explore the projects.</p>
+      <div class="dialog-foot"><span>Showreel</span><button type="button" data-fullscreen>Fullscreen ↗</button></div>
+    </dialog>
+  </body>
+</html>
