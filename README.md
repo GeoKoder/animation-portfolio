@@ -44,4 +44,3 @@ The Node server serves case-study URLs directly, returns a 404 for unknown pages
 - Project dates, confirmed project types and case-study production notes where available.
 - Resend configuration for direct enquiry delivery.
 - The final public site URL for canonical and social-sharing metadata.
-# animation-portfolio
