@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node --watch server.mjs",
+    "start": "node tools/local-server.mjs",
+    "dev": "node --watch tools/local-server.mjs",
+    "build": "node tools/build-vercel.mjs",
     "preview": "node tools/build-preview.mjs",
     "test": "node --test"
   },

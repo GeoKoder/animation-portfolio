@@ -32,11 +32,21 @@ For direct submission, configure the server environment with `RESEND_API_KEY` an
 
 See the [Resend send-email reference](https://resend.com/docs/api-reference/emails/send-email) for provider setup. A live delivery test requires your own configured account and recipient.
 
-## Deploy
+## Deploy to Vercel
 
-Deploy this directory to a Node.js hosting service such as Render or Railway. Use `npm start` as the start command and set `PORT` if required by the host. Set `SITE_URL` to the public HTTPS origin to generate absolute Open Graph image URLs and canonical URLs. Configure the email variables if direct delivery is desired. Keep the `public/`, `src/`, `index.html` and `server.mjs` files in the deployment.
+This repository includes `vercel.json`, a static build and two Vercel Functions for the contact form. The local server remains available through `npm start`.
 
-The Node server serves case-study URLs directly, returns a 404 for unknown pages and supports byte-range video playback. A static-only host needs equivalent routing to `index.html` for project URLs and its own email endpoint for direct submissions. The email draft flow works without a backend.
+1. Push the updated repository to your Git provider and import or redeploy it in Vercel.
+2. In Project Settings, choose **Other** as the framework preset. Set the Root Directory to the folder containing `package.json` and `vercel.json`.
+3. The build command is `npm run build` and the output directory is `dist`. Remove conflicting dashboard overrides if necessary.
+4. Set `SITE_URL` to your public HTTPS origin for canonical and social-sharing URLs. For direct enquiries, also set `RESEND_API_KEY`, `CONTACT_FROM` and optionally `CONTACT_TO` in Vercel Environment Variables. Redeploy after changing build-time values.
+5. Check the homepage, a URL such as `/work/headphones-product-animation`, and `/api/config`. The last should return JSON with `contactEnabled`.
+
+Run `npm run build` locally to generate `dist/`. Vercel serves the generated pages and media statically. The functions in `api/` handle contact requests. Without email variables the form prepares an email draft.
+
+If a 500 persists, open the failed deployment’s **Logs** in Vercel and inspect the first error for the failing request. See [Vercel’s troubleshooting guide](https://vercel.com/docs/errors/function_invocation_failed).
+
+For a conventional Node host such as Render or Railway, use `npm start` and set `PORT` if required. The local server is in `tools/local-server.mjs`.
 
 ## Content still needed
 

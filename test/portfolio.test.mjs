@@ -4,7 +4,12 @@ import { access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { projects, categories, featured, showreel, portrait } from '../src/catalog.js';
-import { createPortfolioServer } from '../server.mjs';
+import { createPortfolioServer } from '../tools/local-server.mjs';
+import { sendEnquiry } from '../lib/contact.mjs';
+import { pageHTML } from '../lib/page-html.mjs';
+import configHandler from '../api/config.mjs';
+import contactHandler from '../api/contact.mjs';
+import { readFile } from 'node:fs/promises';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -20,6 +25,31 @@ test('catalog entries have unique slugs, categories and existing media', async (
   }
   for (const slide of featured) assert.ok(projects.some((project) => project.slug === slide.slug));
   for (const file of media) await access(path.join(root, 'public', file));
+});
+
+test('Vercel handlers and shared enquiry delivery return explicit responses', async () => {
+  const config = await configHandler.fetch(new Request('https://example.test/api/config'));
+  assert.equal(config.status, 200);
+  assert.equal(typeof (await config.json()).contactEnabled, 'boolean');
+  const bad = await contactHandler.fetch(new Request('https://example.test/api/contact', { method: 'POST', body: '{' }));
+  assert.equal(bad.status, 400);
+  let sent;
+  const result = await sendEnquiry(
+    { name: 'Test Visitor', email: 'visitor@example.test', type: '3D Product Animation', description: 'A test enquiry.' },
+    { RESEND_API_KEY: 'test', CONTACT_FROM: 'portfolio@example.test' },
+    async (_url, options) => { sent = JSON.parse(options.body); return { ok: true }; }
+  );
+  assert.equal(result.status, 200);
+  assert.equal(sent.reply_to, 'visitor@example.test');
+  assert.equal((await sendEnquiry({}, {})).status, 503);
+});
+
+test('static project metadata uses the supplied public origin', async () => {
+  const template = await readFile(path.join(root, 'index.html'), 'utf8');
+  const html = pageHTML(template, projects[0], 'https://portfolio.example');
+  assert.match(html, /<title>Headphones Product Animation/);
+  assert.match(html, /https:\/\/portfolio\.example\/assets\//);
+  assert.match(html, /https:\/\/portfolio\.example\/work\/headphones-product-animation/);
 });
 
 test('pages, video ranges and unconfigured contact respond correctly', async () => {

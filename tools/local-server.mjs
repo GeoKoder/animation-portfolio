@@ -3,17 +3,17 @@ import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { projects } from './src/catalog.js';
+import { projects } from '../src/catalog.js';
+import { contactEnabled as isContactEnabled, sendEnquiry } from '../lib/contact.mjs';
+import { pageHTML } from '../lib/page-html.mjs';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm'
 };
-const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function json(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -21,7 +21,7 @@ function json(res, status, value) {
 }
 
 export function createPortfolioServer(env = process.env) {
-  const contactEnabled = Boolean(env.RESEND_API_KEY && env.CONTACT_FROM);
+  const contactEnabled = isContactEnabled(env);
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -36,45 +36,17 @@ export function createPortfolioServer(env = process.env) {
         }
         let input;
         try { input = JSON.parse(body); } catch { return json(res, 400, { error: 'Invalid enquiry.' }); }
-        if (!input || typeof input !== 'object') return json(res, 400, { error: 'Invalid enquiry.' });
-        const field = (key, max) => typeof input[key] === 'string' ? input[key].trim().slice(0, max) : '';
-        const name = field('name', 120), email = field('email', 254), company = field('company', 160);
-        const type = field('type', 100), budget = field('budget', 100), description = field('description', 5000);
-        if (!name || !emailPattern.test(email) || !type || !description) return json(res, 400, { error: 'Complete the required fields.' });
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'User-Agent': 'RobertKamauPortfolio/1.0' },
-          body: JSON.stringify({
-            from: env.CONTACT_FROM,
-            to: [env.CONTACT_TO || 'blender.lets@gmail.com'],
-            reply_to: email,
-            subject: 'Portfolio enquiry: ' + type.replace(/[\r\n]/g, ' '),
-            text: ['Name: ' + name, 'Email: ' + email, 'Organisation: ' + (company || '—'), 'Project type: ' + type, 'Budget: ' + (budget || '—'), '', description].join('\n')
-          })
-        });
-        if (!response.ok) return json(res, 502, { error: 'Email delivery failed.' });
-        return json(res, 200, { sent: true });
+        const { status, body: result } = await sendEnquiry(input, env);
+        return json(res, status, result);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not supported.' });
 
       const slug = pathname.replace(/\/$/, '').startsWith('/work/') ? pathname.replace(/\/$/, '').slice(6) : '';
       const project = projects.find((item) => item.slug === slug);
       if (pathname === '/' || project || (!pathname.startsWith('/assets/') && !pathname.startsWith('/src/'))) {
-        let html = await readFile(path.join(root, 'index.html'), 'utf8');
-        if (project) {
-          html = html.replace(/<title>.*?<\/title>/, '<title>' + escape(project.title) + ' — Robert Kamau</title>')
-            .replace(/(<meta name="description" content=")[^"]*(">)/, '$1' + escape(project.description) + '$2')
-            .replace(/(<meta property="og:title" content=")[^"]*(">)/, '$1' + escape(project.title + ' — Robert Kamau') + '$2')
-            .replace(/(<meta property="og:description" content=")[^"]*(">)/, '$1' + escape(project.description) + '$2')
-            .replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + escape(project.cover) + '$2');
-        }
-        if (env.SITE_URL) {
-          const base = env.SITE_URL.replace(/\/$/, '');
-          html = html.replace(/(<meta property="og:image" content=")(\/[^"]*)(">)/, (_, a, image, b) => a + escape(base + image) + b);
-          html = html.replace('</head>', '  <link rel="canonical" href="' + escape(base + (project ? '/work/' + project.slug : '/')) + '">\n  <meta property="og:url" content="' + escape(base + (project ? '/work/' + project.slug : '/')) + '">\n  </head>');
-        }
         const status = pathname === '/' || project ? 200 : 404;
-        if (status === 404) html = html.replace(/<title>.*?<\/title>/, '<title>Page not found — Robert Kamau</title>');
+        const template = await readFile(path.join(root, 'index.html'), 'utf8');
+        const html = pageHTML(template, project, env.SITE_URL, status === 404);
         res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(req.method === 'HEAD' ? undefined : html);
       }
