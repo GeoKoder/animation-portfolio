@@ -54,4 +54,3 @@ For a conventional Node host such as Render or Railway, use `npm start` and set 
 - Project dates, confirmed project types and case-study production notes where available.
 - Resend configuration for direct enquiry delivery.
 - The final public site URL for canonical and social-sharing metadata.
-# animation-portfolio
